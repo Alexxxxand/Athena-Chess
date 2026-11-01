@@ -206,9 +206,9 @@ impl UciHandler {
             };
 
             my_time.map(|time_left| {
-                // Allocate ~1/30 of remaining time + half of increment
-                let alloc = (time_left / 30) + (my_inc / 2);
-                let safe_alloc = alloc.min(time_left.saturating_sub(50)).max(10);
+                // Dynamically allocate ~1/25 of remaining time + 3/4 of increment
+                let alloc = (time_left / 25) + ((my_inc * 3) / 4);
+                let safe_alloc = alloc.min(time_left.saturating_sub(40)).max(10);
                 Duration::from_millis(safe_alloc)
             })
         };

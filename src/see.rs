@@ -121,6 +121,12 @@ pub fn see(board: &Board, mv: &ChessMove) -> i32 {
     gain[0]
 }
 
+/// Returns true if SEE score is greater than or equal to `threshold`.
+#[inline]
+pub fn see_ge(board: &Board, mv: &ChessMove, threshold: i32) -> bool {
+    see(board, mv) >= threshold
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
