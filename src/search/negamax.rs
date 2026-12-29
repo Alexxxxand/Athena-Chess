@@ -155,9 +155,9 @@ pub fn negamax(
     };
 
     // --- Reverse Futility Pruning (RFP / Static Null Move Pruning) ---
-    if allow_null && !in_check && depth <= 3 && ply > 0 && beta.abs() < 25000 {
+    if allow_null && !in_check && depth <= 2 && ply > 0 && beta.abs() < 25000 {
         if let Some(eval_val) = static_eval {
-            let margin = 75 * depth;
+            let margin = 95 * depth;
             if eval_val - margin >= beta {
                 return beta; // Pruned!
             }
@@ -247,7 +247,7 @@ pub fn negamax(
             && alpha.abs() < 25000
         {
             if let Some(eval_val) = static_eval {
-                if eval_val + 150 <= alpha {
+                if eval_val + 180 <= alpha {
                     continue; // Skip quiet moves that cannot raise alpha
                 }
             }

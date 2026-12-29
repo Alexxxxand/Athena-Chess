@@ -87,16 +87,16 @@ pub fn evaluate(board: &Board) -> i32 {
         }
     }
 
-    // Bishop pair bonus (+50 cp)
+    // Bishop pair bonus (+35 cp)
     let white_bishops =
         (board.pieces(Piece::Bishop) & board.color_combined(Color::White)).popcnt();
     if white_bishops >= 2 {
-        white_score += 50;
+        white_score += 35;
     }
     let black_bishops =
         (board.pieces(Piece::Bishop) & board.color_combined(Color::Black)).popcnt();
     if black_bishops >= 2 {
-        black_score += 50;
+        black_score += 35;
     }
 
     // Penalty for blocking d2/e2 or d7/e7 central pawns with bishops

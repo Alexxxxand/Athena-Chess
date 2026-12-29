@@ -11,7 +11,8 @@ pub fn evaluate_king_safety(board: &Board, king_sq: Square, color: Color) -> i32
     let enemy_bishops = board.pieces(Piece::Bishop) & board.color_combined(enemy_color);
     let enemy_knights = board.pieces(Piece::Knight) & board.color_combined(enemy_color);
 
-    let enemy_has_heavy = enemy_queens.popcnt() > 0 || enemy_rooks.popcnt() > 0;
+    let enemy_has_queen = enemy_queens.popcnt() > 0;
+    let enemy_has_heavy = enemy_has_queen || enemy_rooks.popcnt() > 0;
     if !enemy_has_heavy {
         return 0; // Without heavy pieces, back-rank / mating threats are minimal
     }
@@ -79,18 +80,22 @@ pub fn evaluate_king_safety(board: &Board, king_sq: Square, color: Color) -> i32
                 } else {
                     score -= 20;
                 }
-            } else if rank == Rank::First {
-                if file == File::D || file == File::E {
-                    score -= 60; // Uncastled in center
-                } else if file == File::F {
-                    score -= 85; // Displaced to f1, blocking rook
+            } else if enemy_has_queen {
+                if rank == Rank::First {
+                    if file == File::D || file == File::E {
+                        score -= 60; // Uncastled in center
+                    } else if file == File::F {
+                        score -= 65; // Displaced to f1 (safer than d2)
+                    } else {
+                        score -= 50;
+                    }
+                } else if rank == Rank::Second {
+                    score -= 120; // Exposed on 2nd rank in front of heavy pieces
                 } else {
-                    score -= 50;
+                    score -= 150; // Wandered king
                 }
-            } else if rank == Rank::Second {
-                score -= 95;
-            } else {
-                score -= 140; // Wandered king
+            } else if rank == Rank::First && (file == File::D || file == File::E) {
+                score -= 25; // Minor penalty for uncastled king in rook endgame
             }
         }
         Color::Black => {
@@ -151,18 +156,22 @@ pub fn evaluate_king_safety(board: &Board, king_sq: Square, color: Color) -> i32
                 } else {
                     score -= 20;
                 }
-            } else if rank == Rank::Eighth {
-                if file == File::D || file == File::E {
-                    score -= 60;
-                } else if file == File::F {
-                    score -= 85;
+            } else if enemy_has_queen {
+                if rank == Rank::Eighth {
+                    if file == File::D || file == File::E {
+                        score -= 60;
+                    } else if file == File::F {
+                        score -= 65;
+                    } else {
+                        score -= 50;
+                    }
+                } else if rank == Rank::Seventh {
+                    score -= 120;
                 } else {
-                    score -= 50;
+                    score -= 150;
                 }
-            } else if rank == Rank::Seventh {
-                score -= 95;
-            } else {
-                score -= 140;
+            } else if rank == Rank::Eighth && (file == File::D || file == File::E) {
+                score -= 25;
             }
         }
     }

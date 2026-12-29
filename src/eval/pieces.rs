@@ -127,6 +127,8 @@ pub fn evaluate_mobility_and_outposts(
             && (BitBoard::from_square(sq) & our_pawn_attacks).0 != 0
         {
             score += 25; // Protected knight outpost
+        } else if file == 0 || file == 7 {
+            score -= 12; // Knight on the rim is dim
         }
     }
 
@@ -159,10 +161,27 @@ pub fn evaluate_mobility_and_outposts(
         }
     }
 
-    // Rooks: safe orthogonal moves
+    // Rooks: safe orthogonal moves + penalty for trapped rook on back rank
+    let back_rank = match color {
+        Color::White => Rank::First,
+        Color::Black => Rank::Eighth,
+    };
     let rooks = board.pieces(Piece::Rook) & our_pieces;
     for sq in rooks {
         let moves = get_rook_moves(sq, occupied) & safe_squares & !our_pieces;
+        let mob = moves.popcnt() as i32;
+        score += mob * 2;
+        if sq.get_rank() == back_rank && mob <= 2 {
+            score -= 20; // Trapped/undeveloped rook
+        }
+    }
+
+    // Queens: safe mobility (prevents passive queen or undervaluing Q vs R+B)
+    let queens = board.pieces(Piece::Queen) & our_pieces;
+    for sq in queens {
+        let moves = (get_bishop_moves(sq, occupied) | get_rook_moves(sq, occupied))
+            & safe_squares
+            & !our_pieces;
         score += (moves.popcnt() as i32) * 2;
     }
 
